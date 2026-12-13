@@ -43,6 +43,158 @@
     if (nameInput && guest) nameInput.value = displayName;
   }
 
+  function escHtml(value) {
+    return String(value == null ? "" : value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function setText(selector, text) {
+    const el = qs(selector);
+    if (el && text) el.textContent = text;
+  }
+
+  function applyEvent(prefix, event) {
+    if (!event) return;
+    setText(`#${prefix}Day`, event.dateDay);
+    const monthYear = qs(`#${prefix}MonthYear`);
+    if (monthYear && event.dateMonth) {
+      monthYear.innerHTML = `${escHtml(event.dateMonth)}<br>${escHtml(event.dateYear || "")}`;
+    }
+    setText(`#${prefix}DateText`, event.dateText);
+    setText(`#${prefix}Time`, event.time);
+    setText(`#${prefix}Place`, event.placeName);
+    setText(`#${prefix}Address`, event.placeAddress);
+    const frame = qs(`#${prefix}MapFrame`);
+    if (frame && event.mapsEmbed) frame.src = event.mapsEmbed;
+    const link = qs(`#${prefix}MapsLink`);
+    if (link && event.mapsUrl) link.href = event.mapsUrl;
+  }
+
+  /* Ambil data terbaru dari dashboard (/api/invitation, no-store).
+     Jika API tidak tersedia (mis. dibuka via file://), fallback ke konten statis. */
+  async function loadInvitationData() {
+    let data = null;
+    try {
+      const res = await fetch("/api/invitation", { cache: "no-store" });
+      if (!res.ok) throw new Error("invitation fetch failed");
+      data = await res.json();
+    } catch (error) {
+      return null;
+    }
+    if (!data || !data.couple) return null;
+
+    const groom = data.couple.groom || {};
+    const bride = data.couple.bride || {};
+    const groomNick = groom.nickname || groom.fullName || "Bagas";
+    const brideNick = bride.nickname || bride.fullName || "Ayu";
+    const reception = (data.events && data.events.reception) || {};
+    const akad = (data.events && data.events.akad) || {};
+
+    document.title = `${groomNick} & ${brideNick} — Undangan Pernikahan`;
+    setText("#heroGroom", groomNick);
+    setText("#heroBride", brideNick);
+    const welcomeTitle = qs("#welcomeTitle");
+    if (welcomeTitle) welcomeTitle.innerHTML = `${escHtml(groomNick)} <em>&amp;</em> ${escHtml(brideNick)}`;
+    const thanksNames = qs("#thanksNames");
+    if (thanksNames) thanksNames.innerHTML = `${escHtml(groomNick)} <em>&amp;</em> ${escHtml(brideNick)}`;
+    const giftHead = qs(".gift-card__head h3");
+    if (giftHead) giftHead.textContent = `${groomNick} & ${brideNick}`;
+
+    if (reception.dateISO) {
+      CONFIG.resepsiDate = reception.dateISO;
+      const d = new Date(reception.dateISO);
+      if (!Number.isNaN(d.getTime())) {
+        setText("#heroDate", `${pad(d.getDate())} . ${pad(d.getMonth() + 1)} . ${d.getFullYear()}`);
+      }
+      setText("#welcomeDate", reception.dateText);
+      setText("#countdownEventText", `${reception.dateText || ""}${reception.time ? " · " + reception.time : ""}`.trim());
+    }
+
+    const groomPhoto = qs("#groomPhoto");
+    if (groomPhoto && groom.photo) { groomPhoto.src = groom.photo; groomPhoto.alt = groom.fullName || groomNick; }
+    const bridePhoto = qs("#bridePhoto");
+    if (bridePhoto && bride.photo) { bridePhoto.src = bride.photo; bridePhoto.alt = bride.fullName || brideNick; }
+    setText("#groomFullName", groom.fullName);
+    setText("#brideFullName", bride.fullName);
+    const groomParents = qs("#groomParents");
+    if (groomParents && (groom.fatherName || groom.motherName)) {
+      groomParents.innerHTML = `Putra dari<br>${escHtml(groom.fatherName)} &amp; ${escHtml(groom.motherName)}`;
+    }
+    const brideParents = qs("#brideParents");
+    if (brideParents && (bride.fatherName || bride.motherName)) {
+      brideParents.innerHTML = `Putri dari<br>${escHtml(bride.fatherName)} &amp; ${escHtml(bride.motherName)}`;
+    }
+    setText("#groomOrigin", groom.origin ? `Asal dari ${groom.origin}` : "");
+    setText("#brideOrigin", bride.origin ? `Asal dari ${bride.origin}` : "");
+
+    applyEvent("akad", akad);
+    applyEvent("resepsi", reception);
+
+    if (data.music && data.music.url) window.__invitationMusicUrl = data.music.url;
+
+    const journeyWrap = qs("#journeyList");
+    if (journeyWrap && Array.isArray(data.journey) && data.journey.length) {
+      qsa(".journey-item", journeyWrap).forEach((el) => el.remove());
+      data.journey.forEach((item) => {
+        const article = document.createElement("article");
+        article.className = "journey-item";
+        article.setAttribute("data-reveal", "");
+        article.innerHTML = `
+          <span class="journey-dot" aria-hidden="true"></span>
+          <div class="journey-media"><img src="${escHtml(item.photo || "")}" alt="${escHtml(item.title || "")}" loading="lazy" width="900" height="700"></div>
+          <div class="journey-body">
+            <span class="journey-year">${escHtml(item.year || "")}</span>
+            <h3>${escHtml(item.title || "")}</h3>
+            <p>${escHtml(item.story || "")}</p>
+          </div>`;
+        journeyWrap.appendChild(article);
+      });
+    }
+
+    const gallery = qs(".gallery-grid");
+    if (gallery && Array.isArray(data.album) && data.album.length) {
+      gallery.innerHTML = "";
+      data.album.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.className = "gallery-item";
+        button.type = "button";
+        button.dataset.lightbox = String(index);
+        button.setAttribute("aria-label", `Perbesar foto album ${index + 1}`);
+        button.innerHTML = `<img src="${escHtml(item.photo || "")}" alt="${escHtml(item.alt || "Foto pernikahan")}" loading="lazy" width="700" height="900"><span class="gallery-overlay" aria-hidden="true"><i></i></span>`;
+        gallery.appendChild(button);
+      });
+    }
+
+    const giftList = qs("#giftList");
+    if (giftList && Array.isArray(data.gifts) && data.gifts.length) {
+      giftList.innerHTML = "";
+      data.gifts.forEach((gift) => {
+        const isWallet = /wallet|dana|ovo|gopay|shopeepay/i.test(`${gift.type || ""} ${gift.bankName || ""}`);
+        const number = String(gift.accountNumber || "");
+        const article = document.createElement("article");
+        article.className = "bank-card";
+        article.innerHTML = `
+          <div class="bank-card__top">
+            <span class="bank-logo">${escHtml(gift.bankName || "-")}</span>
+            <span class="bank-type">${escHtml(gift.type || (isWallet ? "E-Wallet" : "Bank Transfer"))}</span>
+          </div>
+          <span class="bank-label">${isWallet ? `Nomor ${escHtml(gift.bankName || "")}` : "Nomor Rekening"}</span>
+          <strong class="bank-number" data-account="${escHtml(number)}">${escHtml(number)}</strong>
+          <p>a.n. ${escHtml(gift.ownerName || "")}</p>
+          <button class="copy-button" type="button" data-copy="${escHtml(number)}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4"/></svg>
+            Salin Nomor Rekening
+          </button>`;
+        giftList.appendChild(article);
+      });
+    }
+
+    return data;
+  }
+
   function initCountdown() {
     const target = new Date(CONFIG.resepsiDate).getTime();
     const days = qs("#countdownDays");
@@ -53,7 +205,8 @@
     if (!days || !hours || !minutes || !seconds || Number.isNaN(target)) return;
 
     const tick = () => {
-      const remaining = Math.max(0, target - Date.now());
+      const currentTarget = new Date(CONFIG.resepsiDate).getTime();
+      const remaining = Math.max(0, (Number.isNaN(currentTarget) ? target : currentTarget) - Date.now());
       const dayValue = Math.floor(remaining / 86400000);
       const hourValue = Math.floor((remaining % 86400000) / 3600000);
       const minuteValue = Math.floor((remaining % 3600000) / 60000);
@@ -283,6 +436,57 @@
     const dock = qs("#musicDock");
     const toggle = qs("#musicToggle");
     const label = qs("#musicLabel");
+
+    /* Musik khusus dari dashboard (Vercel Blob / URL audio) */
+    if (window.__invitationMusicUrl) {
+      const audio = new Audio(window.__invitationMusicUrl);
+      audio.loop = true;
+      audio.volume = Math.min(1, Math.max(0, CONFIG.musicVolume + 0.3));
+      let busyFile = false;
+      const syncFileUI = () => {
+        const playing = !audio.paused;
+        if (dock) dock.classList.toggle("is-playing", playing);
+        if (toggle) {
+          toggle.setAttribute("aria-pressed", String(playing));
+          toggle.setAttribute("aria-label", playing ? "Jeda musik latar" : "Putar musik latar");
+        }
+        if (label) label.textContent = playing ? "Jeda musik" : "Putar musik";
+      };
+      audio.addEventListener("play", syncFileUI);
+      audio.addEventListener("pause", syncFileUI);
+      if (toggle) {
+        toggle.addEventListener("click", async () => {
+          if (busyFile) return;
+          busyFile = true;
+          toggle.disabled = true;
+          try {
+            if (audio.paused) await audio.play();
+            else audio.pause();
+          } catch (error) {
+            showToast("Musik tidak dapat diputar pada browser ini.");
+          } finally {
+            busyFile = false;
+            toggle.disabled = false;
+            syncFileUI();
+          }
+        });
+      }
+      return {
+        music: { playing: false },
+        reveal() {
+          if (dock) dock.classList.add("is-visible");
+        },
+        async play() {
+          try {
+            await audio.play();
+            syncFileUI();
+          } catch (error) {
+            syncFileUI();
+          }
+        }
+      };
+    }
+
     const music = new JavaneseAmbience(CONFIG.musicVolume);
     let busy = false;
 
@@ -331,23 +535,24 @@
   }
 
   function initGiftCopy() {
-    qsa("[data-copy]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const value = button.getAttribute("data-copy") || "";
-        if (!value) return;
+    /* Delegasi: kartu rekening bisa dirender dinamis dari API */
+    document.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-copy]");
+      if (!button) return;
+      const value = button.getAttribute("data-copy") || "";
+      if (!value) return;
 
-        const copied = await copyText(value);
-        if (copied) {
-          const original = button.innerHTML;
-          button.textContent = "Nomor tersalin";
-          showToast("Nomor rekening berhasil disalin.");
-          window.setTimeout(() => {
-            button.innerHTML = original;
-          }, 1700);
-        } else {
-          showToast("Gagal menyalin. Silakan salin nomor secara manual.");
-        }
-      });
+      const copied = await copyText(value);
+      if (copied) {
+        const original = button.innerHTML;
+        button.textContent = "Nomor tersalin";
+        showToast("Nomor rekening berhasil disalin.");
+        window.setTimeout(() => {
+          button.innerHTML = original;
+        }, 1700);
+      } else {
+        showToast("Gagal menyalin. Silakan salin nomor secara manual.");
+      }
     });
   }
 
@@ -523,7 +728,7 @@
       if (count) count.textContent = wishes.length + " ucapan";
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
       const nameInput = qs("#rsvpName");
@@ -550,10 +755,30 @@
         createdAt: Date.now()
       };
 
-      wishes.unshift(newWish);
+      /* Utamakan API (/api/rsvp); fallback localStorage bila API tak tersedia */
+      let savedWish = newWish;
+      try {
+        const res = await fetch("/api/rsvp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({
+            name: newWish.name,
+            attendance: newWish.attendance,
+            guests: newWish.guests,
+            message: newWish.message
+          })
+        });
+        if (!res.ok) throw new Error("rsvp post failed");
+        savedWish = await res.json();
+      } catch (error) {
+        persist();
+      }
+
+      wishes.unshift(savedWish);
       wishes = wishes.slice(0, CONFIG.maxWishes);
       persist();
-      renderWishes(newWish.id);
+      renderWishes(savedWish.id);
       form.reset();
 
       if (nameInput) nameInput.value = "";
@@ -563,6 +788,17 @@
     });
 
     renderWishes();
+
+    /* Muat kotak masuk terbaru dari API bila tersedia */
+    fetch("/api/rsvp", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("rsvp fetch failed"))))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          wishes = data.filter(isValidWish).slice(0, CONFIG.maxWishes);
+          renderWishes();
+        }
+      })
+      .catch(() => {});
   }
 
   function initLightbox() {
@@ -1061,8 +1297,9 @@
     window.setTimeout(triggerRefresh, 150);
   }
 
-  function init() {
+  async function init() {
     initGuestName();
+    await loadInvitationData().catch(() => null);
     initCountdown();
     initGiftCopy();
     initRsvp();

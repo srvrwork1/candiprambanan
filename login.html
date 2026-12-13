@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4A1818">
+  <title>Login Dashboard — Undangan Pernikahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-brand">
+      <span class="login-ornament" aria-hidden="true"><i></i><em>✦</em><i></i></span>
+      <p class="login-kicker">Dashboard Undangan</p>
+      <h1>Selamat Datang</h1>
+      <p class="login-sub">Masuk untuk mengelola konten undangan pernikahan.</p>
+    </div>
+
+    <form id="loginForm" class="login-form" autocomplete="on">
+      <label class="field">
+        <span>Username / Email</span>
+        <input type="text" id="loginUsername" name="username" placeholder="Masukkan username" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="loginPassword" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+      </label>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="loginSubmit">Masuk Dashboard</button>
+    </form>
+
+    <div class="login-hint">
+      <strong>Akun awal (ganti via Environment Variables):</strong>
+      <span>Developer — username <code>developer</code> · password <code>developer123</code></span>
+      <span>Env: <code>ADMIN_USERNAME</code> &amp; <code>ADMIN_PASSWORD</code>, lalu buat akun Client / Client Pro di menu Kelola Client.</span>
+    </div>
+    <a class="login-back" href="/">← Kembali ke undangan</a>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4A1818">
+  <title>Dashboard — Undangan Pernikahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="dash-body">
+  <div class="dash-shell" id="dashShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <p class="brand-kicker">Dashboard Undangan</p>
+        <h1>Bagas &amp; Ayu</h1>
+        <p>Kelola konten undangan — perubahan tersimpan &amp; langsung tampil di halaman publik.</p>
+      </div>
+
+      <div class="user-card">
+        <div>
+          <div class="user-card__name" id="currentUserName">Memuat…</div>
+          <div class="user-card__username" id="currentUsername"></div>
+        </div>
+        <span class="role-badge" id="roleBadge">Role: …</span>
+        <button class="btn btn-gold btn-sm" id="logoutButton" type="button">Keluar / Logout</button>
+      </div>
+
+      <nav class="nav-list" id="navList" aria-label="Menu dashboard"></nav>
+
+      <p class="sidebar-foot">Session tersimpan aman (cookie HttpOnly).<br>Data tersimpan di Vercel Blob.</p>
+    </aside>
+
+    <main class="main">
+      <div class="loading-screen" id="loadingScreen">Memuat dashboard…</div>
+
+      <!-- 1. PENGANTIN -->
+      <section class="panel" id="panel-couple" data-panel="couple">
+        <div class="panel-head">
+          <div>
+            <h2>Pengantin</h2>
+            <p>Foto mempelai memakai pemilih gambar + cropping. Nama panggilan tampil di seluruh undangan (gate, Sugeng Rawuh, penutup, pesan tamu).</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveCouple">Simpan Perubahan</button>
+        </div>
+        <div class="grid-2" id="coupleForms"></div>
+      </section>
+
+      <!-- 2. RANGKAIAN ACARA & MUSIK -->
+      <section class="panel" id="panel-events" data-panel="events">
+        <div class="panel-head">
+          <div>
+            <h2>Rangkaian Acara &amp; Musik</h2>
+            <p>Tanggal &amp; waktu Resepsi otomatis menjadi target Countdown di undangan.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveEvents">Simpan Semua</button>
+        </div>
+        <div id="eventsForms"></div>
+
+        <div class="card">
+          <h3>Musik Latar Belakang</h3>
+          <p class="card-sub">Upload file audio (.mp3 / .wav / .ogg), maksimal 8 MB. Di-upload langsung dari browser ke Vercel Blob.</p>
+          <div class="photo-picker__body">
+            <p id="musicCurrentLabel">Belum ada musik khusus (memakai ambiens bawaan).</p>
+            <audio class="preview-audio" id="musicPreview" controls preload="metadata" hidden></audio>
+            <div class="actions-row" style="margin-top:4px">
+              <button class="btn btn-gold btn-sm" type="button" id="pickMusic">Pilih File Audio</button>
+              <button class="btn btn-danger btn-sm" type="button" id="removeMusic" hidden>Hapus Musik</button>
+            </div>
+            <small id="musicUploadNote" style="color:var(--muted)"></small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. OUR JOURNEY -->
+      <section class="panel" id="panel-journey" data-panel="journey">
+        <div class="panel-head">
+          <div>
+            <h2>Our Journey</h2>
+            <p>Kisah perjalanan pengantin. Foto maksimal 2 MB dengan cropping.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveJourney">Simpan Perubahan</button>
+        </div>
+        <div class="list-stack" id="journeyListAdmin"></div>
+        <div class="actions-row">
+          <button class="btn btn-ghost" type="button" id="addJourney">+ Tambah Kisah</button>
+        </div>
+      </section>
+
+      <!-- 4. ALBUM -->
+      <section class="panel" id="panel-album" data-panel="album">
+        <div class="panel-head">
+          <div>
+            <h2>Album</h2>
+            <p>Foto galeri pengantin. Atur urutan dengan tombol naik/turun. Foto maksimal 2 MB dengan cropping.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveAlbum">Simpan Perubahan</button>
+        </div>
+        <div class="gallery-grid-admin" id="albumListAdmin"></div>
+        <div class="actions-row">
+          <button class="btn btn-ghost" type="button" id="addAlbum">+ Tambah Foto</button>
+        </div>
+      </section>
+
+      <!-- 5. WEDDING GIFT -->
+      <section class="panel" id="panel-gifts" data-panel="gifts">
+        <div class="panel-head">
+          <div>
+            <h2>Wedding Gift</h2>
+            <p>Daftar rekening / e-wallet pengantin beserta tombol salin nomor.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveGifts">Simpan Perubahan</button>
+        </div>
+        <div class="list-stack" id="giftListAdmin"></div>
+        <div class="actions-row">
+          <button class="btn btn-ghost" type="button" id="addGift">+ Tambah Rekening</button>
+        </div>
+      </section>
+
+      <!-- 6. RSVP -->
+      <section class="panel" id="panel-rsvp" data-panel="rsvp">
+        <div class="panel-head">
+          <div>
+            <h2>RSVP — Kotak Masuk</h2>
+            <p>Semua konfirmasi kehadiran &amp; doa restu dari tamu undangan.</p>
+          </div>
+          <button class="btn btn-danger" type="button" id="rsvpDeleteAll">Hapus Semua Kotak Masuk</button>
+        </div>
+        <div class="stat-row" id="rsvpStats"></div>
+        <div class="list-stack" id="rsvpList"></div>
+      </section>
+
+      <!-- 7. TAMU UNDANGAN -->
+      <section class="panel" id="panel-guests" data-panel="guests">
+        <div class="panel-head">
+          <div>
+            <h2>Tamu Undangan</h2>
+            <p>Edit template teks WhatsApp di bagian atas, lalu kelola nama tamu di bawahnya.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveTemplate">Simpan Template WA</button>
+        </div>
+
+        <div class="card">
+          <h3>Editor Teks Undangan WhatsApp</h3>
+          <p class="card-sub">Klik variabel untuk menyisipkannya ke teks. Variabel terisi otomatis: nama tamu dari barisnya, mempelai dari menu Pengantin.</p>
+          <div class="chips" id="variableChips">
+            <button class="chip" type="button" data-variable="{nama_tamu}">{nama_tamu}</button>
+            <button class="chip" type="button" data-variable="{mempelai_pria}">{mempelai_pria}</button>
+            <button class="chip" type="button" data-variable="{mempelai_wanita}">{mempelai_wanita}</button>
+          </div>
+          <div class="field">
+            <textarea id="waTemplateInput" rows="9" placeholder="Tulis template pesan WhatsApp…"></textarea>
+          </div>
+          <div class="preview-box">
+            <h5>Live Preview</h5>
+            <div class="preview-bubble" id="waPreview"></div>
+            <small id="waPreviewLink" style="display:block;margin-top:10px;color:var(--muted);overflow-wrap:anywhere"></small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Kelola Nama Tamu</h3>
+          <p class="card-sub">Tombol “Salin Link &amp; Teks” menyalin teks lengkap (variabel sudah terisi) + link unik <code>?to=Nama+Tamu</code> siap tempel ke WhatsApp.</p>
+          <div class="actions-row" style="margin-top:0;margin-bottom:14px">
+            <div class="inline-field" style="flex:1;min-width:200px">
+              <input type="text" id="newGuestName" placeholder="Nama tamu baru…">
+            </div>
+            <button class="btn btn-gold btn-sm" type="button" id="addGuest">+ Tambah Tamu</button>
+          </div>
+          <div class="data-list" id="guestList"></div>
+        </div>
+      </section>
+
+      <!-- 8. KELOLA CLIENT -->
+      <section class="panel" id="panel-clients" data-panel="clients">
+        <div class="panel-head">
+          <div>
+            <h2>Kelola Client</h2>
+            <p>Hanya untuk Developer. Client = akses Tamu Undangan saja. Client Pro = semua menu kecuali Kelola Client.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tambah Akun Klien</h3>
+          <div class="grid-fields" style="margin-top:10px">
+            <label class="inline-field"><span>Nama</span><input type="text" id="clientNewName" placeholder="Nama klien"></label>
+            <label class="inline-field"><span>Username / Email</span><input type="text" id="clientNewUsername" placeholder="username client"></label>
+            <label class="inline-field"><span>Password</span><input type="password" id="clientNewPassword" placeholder="Minimal 4 karakter"></label>
+            <label class="inline-field"><span>Role</span>
+              <select id="clientNewRole">
+                <option value="client">Client</option>
+                <option value="client-pro">Client Pro</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-gold btn-sm" type="button" id="createClient">+ Buat Akun</button>
+          </div>
+        </div>
+        <div class="list-stack" id="clientList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Crop Modal -->
+  <div class="modal-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-label="Potong foto">
+    <div class="modal">
+      <h3>Potong Foto</h3>
+      <p class="modal-sub">Geser / seret foto untuk mengatur posisi, gunakan slider zoom, lalu pilih rasio. Klik “Lihat Hasil” untuk konfirmasi sebelum disimpan.</p>
+      <div class="crop-stage" id="cropStage">
+        <img id="cropImg" alt="Foto yang akan dipotong">
+        <div class="crop-grid"></div>
+      </div>
+      <div class="controls-row">
+        <div class="aspect-btns" id="aspectBtns">
+          <button type="button" class="aspect-btn" data-aspect="3:4">3:4</button>
+          <button type="button" class="aspect-btn" data-aspect="1:1">1:1</button>
+          <button type="button" class="aspect-btn" data-aspect="4:3">4:3</button>
+          <button type="button" class="aspect-btn" data-aspect="16:9">16:9</button>
+        </div>
+        <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom foto">
+      </div>
+      <div class="crop-confirm-preview" id="cropConfirmPreview">
+        <img id="cropConfirmImg" alt="Hasil crop">
+        <p>Hasil crop siap disimpan.</p>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-ghost btn-sm" type="button" id="cropCancel">Batal</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost btn-sm" type="button" id="cropPreviewBtn">Lihat Hasil</button>
+        <button class="btn btn-primary btn-sm" type="button" id="cropConfirmBtn" disabled>Pakai Hasil Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-label="Konfirmasi">
+    <div class="modal" style="max-width:420px">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <p class="modal-sub" id="confirmMessage"></p>
+      <div class="actions-row">
+        <button class="btn btn-ghost btn-sm" type="button" id="confirmCancel">Batal</button>
+        <span class="spacer"></span>
+        <button class="btn btn-danger btn-sm" type="button" id="confirmOk">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="globalFileInput" accept="image/*" hidden>
+  <input type="file" id="musicFileInput" accept="audio/*,.mp3,.wav,.ogg" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

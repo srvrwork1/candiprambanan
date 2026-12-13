@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/sdnUUfcj^&76/mcvd&68KNc65", "destination": "/dashboard.html" },
+    { "source": "/sdnUUfcj%5E&76/mcvd&68KNc65", "destination": "/dashboard.html" },
+    { "source": "/sdnUUfcj^&76/mcvd&68KNc65/login", "destination": "/login.html" },
+    { "source": "/sdnUUfcj%5E&76/mcvd&68KNc65/login", "destination": "/login.html" }
+  ]
+}

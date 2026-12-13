@@ -1,0 +1,14 @@
+﻿{
+  "name": "candiprambanan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
