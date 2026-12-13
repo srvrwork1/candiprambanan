@@ -25,16 +25,6 @@
     <section class="portal" id="portal" aria-label="Pembuka undangan">
       <div class="portal-stage" id="portalStage">
         <div class="scene" id="scene">
-          <div class="interior" id="interior">
-            <div class="interior-glow"></div>
-            <div class="interior-pattern"></div>
-            <div class="interior-copy" aria-hidden="true">
-              <span class="interior-kicker">Anugerah Terindah</span>
-              <strong>Bagas <em>&amp;</em> Ayu</strong>
-              <span class="interior-word">Sugeng Rawuh</span>
-            </div>
-          </div>
-
           <div class="scene-layer layer-candi" id="layerCandi">
             <img src="assets/images/candiprambanan.png" alt="Candi Prambanan dengan pintu tengah transparan" width="756" height="1344" fetchpriority="high" draggable="false">
           </div>
@@ -67,32 +57,36 @@
           <div class="scene-vignette" aria-hidden="true"></div>
         </div>
 
+        <div class="portal-fog" id="portalFog" aria-hidden="true"></div>
+
         <div class="hero-ui" id="heroUi">
-          <div class="hero-topline">
-            <span></span>
-            <p>The Wedding Celebration Of</p>
-            <span></span>
+          <div class="hero-content">
+            <div class="hero-topline">
+              <span></span>
+              <p>The Wedding Celebration Of</p>
+              <span></span>
+            </div>
+            <h1 class="hero-names">
+              <span>Bagas</span>
+              <em>&amp;</em>
+              <span>Ayu</span>
+            </h1>
+            <p class="hero-date">12 . 06 . 2027 &nbsp;·&nbsp; Surakarta</p>
+
+            <div class="hero-guest">
+              <span>Kepada Bapak / Ibu / Saudara/i</span>
+              <strong id="guestName">Tamu Undangan</strong>
+            </div>
+
+            <button class="open-button" id="openInvitation" type="button" disabled>
+              <span class="open-button__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8.5M2.5 8.5h19L12 3 2.5 8.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 12.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+              <span>Buka Undangan</span>
+            </button>
+
+            <p class="hero-note">Mohon maaf apabila ada kesalahan penulisan nama dan gelar</p>
           </div>
-          <h1 class="hero-names">
-            <span>Bagas</span>
-            <em>&amp;</em>
-            <span>Ayu</span>
-          </h1>
-          <p class="hero-date">12 . 06 . 2027 &nbsp;·&nbsp; Surakarta</p>
-
-          <div class="hero-guest">
-            <span>Kepada Bapak / Ibu / Saudara/i</span>
-            <strong id="guestName">Tamu Undangan</strong>
-          </div>
-
-          <button class="open-button" id="openInvitation" type="button">
-            <span class="open-button__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8.5M2.5 8.5h19L12 3 2.5 8.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 12.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-            </span>
-            <span>Buka Undangan</span>
-          </button>
-
-          <p class="hero-note">Mohon maaf apabila ada kesalahan penulisan nama dan gelar</p>
         </div>
 
         <div class="scroll-cue" id="scrollCue" aria-hidden="true">
@@ -108,8 +102,6 @@
             <img src="assets/images/layerpohonkanan.png" alt="" width="756" height="1344" draggable="false">
           </div>
           <div class="curtain-loader" id="curtainLoader">
-            <span class="curtain-loader__eyebrow">The Wedding Of</span>
-            <strong class="curtain-loader__monogram">B<span>&amp;</span>A</strong>
             <span class="curtain-loader__line"><i></i></span>
             <span class="curtain-loader__status">Menyiapkan undangan</span>
           </div>

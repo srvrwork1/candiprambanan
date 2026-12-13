@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   "use strict";
 
   const CONFIG = {
@@ -498,7 +498,7 @@
         const time = document.createElement("span");
         time.textContent =
           formatRelativeTime(wish.createdAt) +
-          (wish.attendance === "Hadir" && Number(wish.guests) > 0 ? " Â· " + wish.guests + " orang" : "");
+          (wish.attendance === "Hadir" && Number(wish.guests) > 0 ? " \u00B7 " + wish.guests + " orang" : "");
 
         meta.appendChild(name);
         meta.appendChild(time);
@@ -591,7 +591,7 @@
       const photo = photos[currentIndex];
       image.src = photo.src;
       image.alt = photo.alt;
-      caption.textContent = photo.alt + " Â· " + (currentIndex + 1) + " / " + photos.length;
+      caption.textContent = photo.alt + " \u00B7 " + (currentIndex + 1) + " / " + photos.length;
     }
 
     function openLightbox(index) {
@@ -661,6 +661,7 @@
     const heroUi = qs("#heroUi");
     const openButton = qs("#openInvitation");
     const scrollCue = qs("#scrollCue");
+    const portalFog = qs("#portalFog");
     const layerCandi = qs("#layerCandi");
     const treeMidLeft = qs("#treeMidLeft");
     const treeMidRight = qs("#treeMidRight");
@@ -669,14 +670,14 @@
     const wayangRight = qs("#wayangRight");
     const flowerLeft = qs("#flowerLeft");
     const flowerRight = qs("#flowerRight");
-    const interior = qs("#interior");
-    const interiorCopy = qs(".interior-copy");
-    const vignette = qs(".scene-vignette");
+    const stageLayers = [gapuraLayer, wayangLeft, wayangRight, flowerLeft, flowerRight];
 
     if (!portal || !scene || !curtain || !heroUi || !openButton) return;
 
     let opened = false;
     let scrollReady = false;
+    let scrolledAway = false;
+    let openingTimeline = null;
 
     const criticalImages = [
       "assets/images/candiprambanan.png",
@@ -691,103 +692,162 @@
       "assets/images/bungakanan.png"
     ];
 
+    const revealStageLayers = () => {
+      stageLayers.forEach((layer) => {
+        if (!layer) return;
+        layer.style.opacity = "1";
+        layer.style.visibility = "visible";
+      });
+    };
+
     const startCurtain = () => {
       if (!hasGSAP) {
         curtain.style.display = "none";
         heroUi.style.opacity = "1";
         heroUi.style.transform = "none";
         scene.style.transform = "none";
+        revealStageLayers();
+        openButton.disabled = false;
         return;
       }
 
       const intro = window.gsap.timeline({
-        defaults: { ease: "power3.inOut" },
+        defaults: { ease: "power3.out" },
         onComplete: () => {
           curtain.style.display = "none";
+          openButton.disabled = false;
         }
       });
 
+      if (curtainLoader) {
+        intro.to(curtainLoader, { autoAlpha: 0, y: -10, duration: 0.35, ease: "power2.out" }, 0);
+      }
+
       intro
-        .to(curtainLoader, { opacity: 0, y: -12, duration: 0.4, ease: "power2.out" }, 0)
-        .to(scene, { scale: 1, duration: 1.5, ease: "power2.out" }, 0)
-        .to(leftPanel, { xPercent: -105, duration: 1.4, ease: "power4.inOut" }, 0.08)
-        .to(rightPanel, { xPercent: 105, duration: 1.4, ease: "power4.inOut" }, 0.08)
+        .fromTo(scene, { scale: 0.94 }, { scale: 1, duration: 1.45, ease: "power2.out" }, 0)
+        .fromTo(
+          gapuraLayer,
+          { autoAlpha: 0, yPercent: 5 },
+          { autoAlpha: 1, yPercent: 0, duration: 0.9, ease: "power2.out" },
+          0.22
+        )
+        .fromTo(
+          [wayangLeft, wayangRight],
+          { autoAlpha: 0, yPercent: 6 },
+          { autoAlpha: 1, yPercent: 0, duration: 0.85, stagger: 0.08, ease: "power2.out" },
+          0.34
+        )
+        .fromTo(
+          [flowerLeft, flowerRight],
+          { autoAlpha: 0, yPercent: 8 },
+          { autoAlpha: 1, yPercent: 0, duration: 0.9, stagger: 0.1, ease: "power2.out" },
+          0.46
+        )
         .fromTo(
           heroUi,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
-          0.92
-        );
+          { autoAlpha: 0, y: 26 },
+          { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" },
+          0.62
+        )
+        .to(leftPanel, { xPercent: -106, duration: 1.4, ease: "power4.inOut" }, 0.06)
+        .to(rightPanel, { xPercent: 106, duration: 1.4, ease: "power4.inOut" }, 0.06);
     };
 
     const boot = async () => {
-      const minimumDelay = delay(720);
+      const minimumDelay = delay(140);
       await Promise.all([preloadImages(criticalImages), minimumDelay]);
       startCurtain();
     };
 
-    boot();
+    const setupPortalDepthScroll = () => {
+      if (!hasGSAP || portal.__depthScroll) return;
+      portal.__depthScroll = true;
+
+      const triggerConfig = {
+        trigger: portal,
+        start: "top top",
+        end: "bottom top",
+        scrub: 1,
+        invalidateOnRefresh: true
+      };
+
+      window.gsap.to(layerCandi, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: { ...triggerConfig }
+      });
+
+      window.gsap.to(treeMidLeft, {
+        yPercent: -26,
+        ease: "none",
+        scrollTrigger: { ...triggerConfig }
+      });
+
+      window.gsap.to(treeMidRight, {
+        yPercent: -26,
+        ease: "none",
+        scrollTrigger: { ...triggerConfig }
+      });
+
+      if (portalFog) {
+        window.gsap.fromTo(
+          portalFog,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: portal,
+              start: "top top",
+              end: "+=100",
+              scrub: true
+            }
+          }
+        );
+      }
+    };
 
     const enableScroll = () => {
+      document.documentElement.classList.remove("is-locked");
+
+      if (scrollCue) {
+        scrollCue.classList.remove("is-hidden");
+        scrollCue.classList.add("is-visible");
+      }
+
       if (scrollReady) return;
       scrollReady = true;
 
-      document.documentElement.classList.remove("is-locked");
       window.scrollTo(0, 0);
 
       if (hasGSAP) {
         window.requestAnimationFrame(() => {
-          setupPortalDepthScroll({
-            portal,
-            layerCandi,
-            treeMidLeft,
-            treeMidRight,
-            interior,
-            interiorCopy,
-            vignette
-          });
+          setupPortalDepthScroll();
           startContentAnimations();
           window.ScrollTrigger.refresh();
         });
       }
-
-      if (scrollCue) scrollCue.classList.add("is-visible");
     };
 
-    const setupPortalDepthScroll = (elements) => {
-      if (elements.portal.__doorScroll) return;
-
-      const doorTimeline = window.gsap.timeline({
-        scrollTrigger: {
-          trigger: elements.portal,
-          start: "top top",
-          end: () => "+=" + Math.round(window.innerHeight * 1.65),
-          pin: true,
-          pinSpacing: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: false
-        }
+    const buildOpeningTimeline = () => {
+      openingTimeline = window.gsap.timeline({
+        paused: true,
+        defaults: { ease: "power2.inOut" },
+        onComplete: enableScroll
       });
 
-      elements.portal.__doorScroll = doorTimeline;
-
-      doorTimeline
-        .to(elements.treeMidLeft, { xPercent: -74, scale: 3.2, opacity: 0, duration: 1, ease: "power1.in" }, 0)
-        .to(elements.treeMidRight, { xPercent: 74, scale: 3.2, opacity: 0, duration: 1, ease: "power1.in" }, 0)
-        .to(elements.layerCandi, { scale: 30.5, duration: 1.75, ease: "power2.in" }, 0.12)
-        .to(elements.interior, { scale: 1.035, duration: 1.6, ease: "none" }, 0.12)
-        .fromTo(
-          elements.interiorCopy,
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" },
-          0.38
-        )
-        .to(elements.vignette, { opacity: 0, duration: 0.55, ease: "none" }, 0.62);
+      openingTimeline
+        .to(heroUi, { autoAlpha: 0, y: -26, duration: 0.5, ease: "power2.in" }, 0)
+        .to(scene, { scale: 1.1, duration: 1.2, ease: "power2.inOut" }, 0)
+        .to(gapuraLayer, { autoAlpha: 0, scale: 1.14, yPercent: 8, duration: 1, ease: "power2.in" }, 0.02)
+        .to(wayangLeft, { autoAlpha: 0, xPercent: -32, duration: 0.95, ease: "power2.in" }, 0.04)
+        .to(wayangRight, { autoAlpha: 0, xPercent: 32, duration: 0.95, ease: "power2.in" }, 0.04)
+        .to(flowerLeft, { autoAlpha: 0, xPercent: -28, yPercent: 10, duration: 1, ease: "power2.in" }, 0.06)
+        .to(flowerRight, { autoAlpha: 0, xPercent: 28, yPercent: 10, duration: 1, ease: "power2.in" }, 0.06);
     };
 
     const handleOpen = () => {
-      if (opened) return;
+      if (opened || openButton.disabled) return;
       opened = true;
       openButton.disabled = true;
       musicController.reveal();
@@ -796,43 +856,57 @@
       if (!hasGSAP) {
         heroUi.style.opacity = "0";
         heroUi.style.transform = "translateY(-24px)";
+        stageLayers.forEach((layer) => {
+          if (layer) layer.style.opacity = "0";
+        });
+        scene.style.transform = "scale(1.1)";
         enableScroll();
         return;
       }
 
-      const opening = window.gsap.timeline({
-        defaults: { ease: "power3.in" },
-        onComplete: enableScroll
-      });
-
-      opening
-        .to(heroUi, { opacity: 0, y: -28, duration: 0.42, ease: "power2.in" }, 0)
-        .to(
-          flowerLeft,
-          { xPercent: -125, yPercent: 16, scale: 1.55, rotate: -8, opacity: 0, duration: 1.18 },
-          0.06
-        )
-        .to(
-          flowerRight,
-          { xPercent: 125, yPercent: 16, scale: 1.55, rotate: 8, opacity: 0, duration: 1.18 },
-          0.06
-        )
-        .to(wayangLeft, { xPercent: -122, yPercent: 8, rotate: -14, opacity: 0, duration: 1.16 }, 0.04)
-        .to(wayangRight, { xPercent: 122, yPercent: 8, rotate: 14, opacity: 0, duration: 1.16 }, 0.04)
-        .to(gapuraLayer, { scale: 1.8, yPercent: 10, opacity: 0, duration: 1.22, ease: "power3.in" }, 0.02)
-        .to(treeMidLeft, { xPercent: -15, scale: 1.5, duration: 1.25, ease: "power2.inOut" }, 0)
-        .to(treeMidRight, { xPercent: 15, scale: 1.5, duration: 1.25, ease: "power2.inOut" }, 0)
-        .to(layerCandi, { scale: 1.65, duration: 1.28, ease: "power2.inOut" }, 0)
-        .to(interior, { scale: 1.03, duration: 1.25, ease: "power2.inOut" }, 0);
+      if (openingTimeline) openingTimeline.play(0);
     };
+
+    const restoreSession = () => {
+      if (!opened) return;
+      opened = false;
+
+      if (scrollCue) {
+        scrollCue.classList.remove("is-visible");
+        scrollCue.classList.add("is-hidden");
+      }
+
+      if (!hasGSAP) {
+        heroUi.style.opacity = "1";
+        heroUi.style.transform = "none";
+        scene.style.transform = "none";
+        revealStageLayers();
+        openButton.disabled = false;
+        return;
+      }
+
+      if (openingTimeline) openingTimeline.reverse();
+      openButton.disabled = false;
+    };
+
+    buildOpeningTimeline();
+    boot();
 
     openButton.addEventListener("click", handleOpen);
 
     window.addEventListener(
       "scroll",
       () => {
-        if (!scrollCue) return;
-        if (window.scrollY > 20) scrollCue.classList.add("is-hidden");
+        const currentScroll = window.scrollY || window.pageYOffset || 0;
+
+        if (scrollCue && currentScroll > 20) scrollCue.classList.add("is-hidden");
+
+        if (currentScroll > 30) scrolledAway = true;
+
+        if (scrolledAway && currentScroll <= 2 && opened) {
+          scrolledAway = false;
+          restoreSession();
+        }
       },
       { passive: true }
     );
