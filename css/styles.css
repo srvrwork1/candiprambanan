@@ -180,7 +180,12 @@ textarea:focus-visible {
 }
 
 .tree-mid {
+  top: 0;
+  bottom: auto;
   z-index: 2;
+  height: 135%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
 }
 
 .tree-mid--left {

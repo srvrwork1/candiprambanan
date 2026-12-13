@@ -674,10 +674,14 @@
 
     if (!portal || !scene || !curtain || !heroUi || !openButton) return;
 
-    let opened = false;
+    const POST_OPEN_PROGRESS = 0.33;
+    const DEPTH_CANDI = 8;
+    const DEPTH_TREE = -20;
+
     let scrollReady = false;
-    let scrolledAway = false;
-    let openingTimeline = null;
+    let openedOnce = false;
+    let portalTimeline = null;
+    let autoScrollTween = null;
 
     const criticalImages = [
       "assets/images/candiprambanan.png",
@@ -716,6 +720,7 @@
         onComplete: () => {
           curtain.style.display = "none";
           openButton.disabled = false;
+          buildPortalTimeline();
         }
       });
 
@@ -759,153 +764,151 @@
       startCurtain();
     };
 
-    const setupPortalDepthScroll = () => {
-      if (!hasGSAP || portal.__depthScroll) return;
-      portal.__depthScroll = true;
+    const buildPortalTimeline = () => {
+      if (!hasGSAP || portalTimeline) return;
 
-      const triggerConfig = {
-        trigger: portal,
-        start: "top top",
-        end: "bottom top",
-        scrub: 1,
-        invalidateOnRefresh: true
-      };
-
-      window.gsap.to(layerCandi, {
-        yPercent: 8,
-        ease: "none",
-        scrollTrigger: { ...triggerConfig }
+      portalTimeline = window.gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: portal,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+          invalidateOnRefresh: true
+        }
       });
 
-      window.gsap.to(treeMidLeft, {
-        yPercent: -26,
-        ease: "none",
-        scrollTrigger: { ...triggerConfig }
-      });
-
-      window.gsap.to(treeMidRight, {
-        yPercent: -26,
-        ease: "none",
-        scrollTrigger: { ...triggerConfig }
-      });
+      portalTimeline
+        .fromTo(layerCandi, { yPercent: 0 }, { yPercent: DEPTH_CANDI, duration: 1 }, 0)
+        .fromTo(treeMidLeft, { yPercent: 0 }, { yPercent: DEPTH_TREE, duration: 1 }, 0)
+        .fromTo(treeMidRight, { yPercent: 0 }, { yPercent: DEPTH_TREE, duration: 1 }, 0)
+        .fromTo(
+          heroUi,
+          { autoAlpha: 1, y: 0 },
+          { autoAlpha: 0, y: -26, duration: 0.16, ease: "power2.in" },
+          0
+        )
+        .fromTo(scene, { scale: 1 }, { scale: 1.1, duration: 0.3, ease: "power2.inOut" }, 0)
+        .fromTo(
+          gapuraLayer,
+          { autoAlpha: 1, scale: 1, yPercent: 0 },
+          { autoAlpha: 0, scale: 1.14, yPercent: 8, duration: 0.27, ease: "power2.in" },
+          0.03
+        )
+        .fromTo(
+          wayangLeft,
+          { autoAlpha: 1, xPercent: 0 },
+          { autoAlpha: 0, xPercent: -32, duration: 0.25, ease: "power2.in" },
+          0.05
+        )
+        .fromTo(
+          wayangRight,
+          { autoAlpha: 1, xPercent: 0 },
+          { autoAlpha: 0, xPercent: 32, duration: 0.25, ease: "power2.in" },
+          0.05
+        )
+        .fromTo(
+          flowerLeft,
+          { autoAlpha: 1, xPercent: 0, yPercent: 0 },
+          { autoAlpha: 0, xPercent: -28, yPercent: 10, duration: 0.25, ease: "power2.in" },
+          0.06
+        )
+        .fromTo(
+          flowerRight,
+          { autoAlpha: 1, xPercent: 0, yPercent: 0 },
+          { autoAlpha: 0, xPercent: 28, yPercent: 10, duration: 0.25, ease: "power2.in" },
+          0.06
+        );
 
       if (portalFog) {
-        window.gsap.fromTo(
-          portalFog,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: portal,
-              start: "top top",
-              end: "+=100",
-              scrub: true
-            }
-          }
-        );
+        portalTimeline.fromTo(portalFog, { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0);
       }
     };
 
-    const enableScroll = () => {
+    const scrollToPostOpen = () => {
+      const target = Math.round(portal.offsetHeight * POST_OPEN_PROGRESS);
+
+      if (autoScrollTween) {
+        autoScrollTween.kill();
+        autoScrollTween = null;
+      }
+
+      if (!hasGSAP || reduceMotion) {
+        window.scrollTo(0, target);
+        return;
+      }
+
+      const proxy = { y: window.scrollY || 0 };
+      autoScrollTween = window.gsap.to(proxy, {
+        y: target,
+        duration: 1.2,
+        ease: "power2.inOut",
+        overwrite: true,
+        onUpdate: () => window.scrollTo(0, proxy.y),
+        onComplete: () => {
+          autoScrollTween = null;
+        }
+      });
+    };
+
+    const startScrollExperience = () => {
+      if (scrollReady) return;
+      scrollReady = true;
+
       document.documentElement.classList.remove("is-locked");
+
+      if (!hasGSAP) return;
+
+      window.requestAnimationFrame(() => {
+        startContentAnimations();
+        window.ScrollTrigger.refresh();
+      });
+    };
+
+    const handleOpen = () => {
+      if (openButton.disabled) return;
+
+      openedOnce = true;
+      musicController.reveal();
+      musicController.play();
 
       if (scrollCue) {
         scrollCue.classList.remove("is-hidden");
         scrollCue.classList.add("is-visible");
       }
 
-      if (scrollReady) return;
-      scrollReady = true;
+      startScrollExperience();
+      scrollToPostOpen();
+    };
 
-      window.scrollTo(0, 0);
-
-      if (hasGSAP) {
-        window.requestAnimationFrame(() => {
-          setupPortalDepthScroll();
-          startContentAnimations();
-          window.ScrollTrigger.refresh();
-        });
+    const cancelAutoScroll = () => {
+      if (autoScrollTween) {
+        autoScrollTween.kill();
+        autoScrollTween = null;
       }
     };
 
-    const buildOpeningTimeline = () => {
-      openingTimeline = window.gsap.timeline({
-        paused: true,
-        defaults: { ease: "power2.inOut" },
-        onComplete: enableScroll
-      });
-
-      openingTimeline
-        .to(heroUi, { autoAlpha: 0, y: -26, duration: 0.5, ease: "power2.in" }, 0)
-        .to(scene, { scale: 1.1, duration: 1.2, ease: "power2.inOut" }, 0)
-        .to(gapuraLayer, { autoAlpha: 0, scale: 1.14, yPercent: 8, duration: 1, ease: "power2.in" }, 0.02)
-        .to(wayangLeft, { autoAlpha: 0, xPercent: -32, duration: 0.95, ease: "power2.in" }, 0.04)
-        .to(wayangRight, { autoAlpha: 0, xPercent: 32, duration: 0.95, ease: "power2.in" }, 0.04)
-        .to(flowerLeft, { autoAlpha: 0, xPercent: -28, yPercent: 10, duration: 1, ease: "power2.in" }, 0.06)
-        .to(flowerRight, { autoAlpha: 0, xPercent: 28, yPercent: 10, duration: 1, ease: "power2.in" }, 0.06);
-    };
-
-    const handleOpen = () => {
-      if (opened || openButton.disabled) return;
-      opened = true;
-      openButton.disabled = true;
-      musicController.reveal();
-      musicController.play();
-
-      if (!hasGSAP) {
-        heroUi.style.opacity = "0";
-        heroUi.style.transform = "translateY(-24px)";
-        stageLayers.forEach((layer) => {
-          if (layer) layer.style.opacity = "0";
-        });
-        scene.style.transform = "scale(1.1)";
-        enableScroll();
-        return;
-      }
-
-      if (openingTimeline) openingTimeline.play(0);
-    };
-
-    const restoreSession = () => {
-      if (!opened) return;
-      opened = false;
-
-      if (scrollCue) {
-        scrollCue.classList.remove("is-visible");
-        scrollCue.classList.add("is-hidden");
-      }
-
-      if (!hasGSAP) {
-        heroUi.style.opacity = "1";
-        heroUi.style.transform = "none";
-        scene.style.transform = "none";
-        revealStageLayers();
-        openButton.disabled = false;
-        return;
-      }
-
-      if (openingTimeline) openingTimeline.reverse();
-      openButton.disabled = false;
-    };
-
-    buildOpeningTimeline();
     boot();
 
     openButton.addEventListener("click", handleOpen);
 
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => {
+      window.addEventListener(type, cancelAutoScroll, { passive: true });
+    });
+
     window.addEventListener(
       "scroll",
       () => {
+        if (!scrollCue || !openedOnce) return;
+
         const currentScroll = window.scrollY || window.pageYOffset || 0;
 
-        if (scrollCue && currentScroll > 20) scrollCue.classList.add("is-hidden");
-
-        if (currentScroll > 30) scrolledAway = true;
-
-        if (scrolledAway && currentScroll <= 2 && opened) {
-          scrolledAway = false;
-          restoreSession();
+        if (currentScroll <= 4) {
+          scrollCue.classList.remove("is-hidden");
+          scrollCue.classList.add("is-visible");
+        } else {
+          scrollCue.classList.remove("is-visible");
+          scrollCue.classList.add("is-hidden");
         }
       },
       { passive: true }
