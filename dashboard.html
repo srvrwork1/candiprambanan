@@ -16,32 +16,27 @@
       <div class="brand">
         <p class="brand-kicker">Dashboard Undangan</p>
         <h1>Bagas &amp; Ayu</h1>
-        <p>Kelola konten undangan — perubahan tersimpan &amp; langsung tampil di halaman publik.</p>
       </div>
 
       <div class="user-card">
         <div>
-          <div class="user-card__name" id="currentUserName">Memuat…</div>
+          <div class="user-card__name" id="currentUserName"></div>
           <div class="user-card__username" id="currentUsername"></div>
         </div>
-        <span class="role-badge" id="roleBadge">Role: …</span>
+        <span class="role-badge" id="roleBadge"></span>
         <button class="btn btn-gold btn-sm" id="logoutButton" type="button">Keluar / Logout</button>
       </div>
 
       <nav class="nav-list" id="navList" aria-label="Menu dashboard"></nav>
-
-      <p class="sidebar-foot">Session tersimpan aman (cookie HttpOnly).<br>Data tersimpan di Vercel Blob.</p>
     </aside>
 
     <main class="main">
-      <div class="loading-screen" id="loadingScreen">Memuat dashboard…</div>
 
       <!-- 1. PENGANTIN -->
       <section class="panel" id="panel-couple" data-panel="couple">
         <div class="panel-head">
           <div>
             <h2>Pengantin</h2>
-            <p>Foto mempelai memakai pemilih gambar + cropping. Nama panggilan tampil di seluruh undangan (gate, Sugeng Rawuh, penutup, pesan tamu).</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveCouple">Simpan Perubahan</button>
         </div>
@@ -53,7 +48,6 @@
         <div class="panel-head">
           <div>
             <h2>Rangkaian Acara &amp; Musik</h2>
-            <p>Tanggal &amp; waktu Resepsi otomatis menjadi target Countdown di undangan.</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveEvents">Simpan Semua</button>
         </div>
@@ -61,7 +55,6 @@
 
         <div class="card">
           <h3>Musik Latar Belakang</h3>
-          <p class="card-sub">Upload file audio (.mp3 / .wav / .ogg), maksimal 8 MB. Di-upload langsung dari browser ke Vercel Blob.</p>
           <div class="photo-picker__body">
             <p id="musicCurrentLabel">Belum ada musik khusus (memakai ambiens bawaan).</p>
             <audio class="preview-audio" id="musicPreview" controls preload="metadata" hidden></audio>
@@ -79,7 +72,6 @@
         <div class="panel-head">
           <div>
             <h2>Our Journey</h2>
-            <p>Kisah perjalanan pengantin. Foto maksimal 2 MB dengan cropping.</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveJourney">Simpan Perubahan</button>
         </div>
@@ -94,7 +86,6 @@
         <div class="panel-head">
           <div>
             <h2>Album</h2>
-            <p>Foto galeri pengantin. Atur urutan dengan tombol naik/turun. Foto maksimal 2 MB dengan cropping.</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveAlbum">Simpan Perubahan</button>
         </div>
@@ -109,7 +100,6 @@
         <div class="panel-head">
           <div>
             <h2>Wedding Gift</h2>
-            <p>Daftar rekening / e-wallet pengantin beserta tombol salin nomor.</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveGifts">Simpan Perubahan</button>
         </div>
@@ -124,7 +114,6 @@
         <div class="panel-head">
           <div>
             <h2>RSVP — Kotak Masuk</h2>
-            <p>Semua konfirmasi kehadiran &amp; doa restu dari tamu undangan.</p>
           </div>
           <button class="btn btn-danger" type="button" id="rsvpDeleteAll">Hapus Semua Kotak Masuk</button>
         </div>
@@ -137,14 +126,12 @@
         <div class="panel-head">
           <div>
             <h2>Tamu Undangan</h2>
-            <p>Edit template teks WhatsApp di bagian atas, lalu kelola nama tamu di bawahnya.</p>
           </div>
           <button class="btn btn-primary" type="button" id="saveTemplate">Simpan Template WA</button>
         </div>
 
         <div class="card">
           <h3>Editor Teks Undangan WhatsApp</h3>
-          <p class="card-sub">Klik variabel untuk menyisipkannya ke teks. Variabel terisi otomatis: nama tamu dari barisnya, mempelai dari menu Pengantin.</p>
           <div class="chips" id="variableChips">
             <button class="chip" type="button" data-variable="{nama_tamu}">{nama_tamu}</button>
             <button class="chip" type="button" data-variable="{mempelai_pria}">{mempelai_pria}</button>
@@ -162,7 +149,6 @@
 
         <div class="card">
           <h3>Kelola Nama Tamu</h3>
-          <p class="card-sub">Tombol “Salin Link &amp; Teks” menyalin teks lengkap (variabel sudah terisi) + link unik <code>?to=Nama+Tamu</code> siap tempel ke WhatsApp.</p>
           <div class="actions-row" style="margin-top:0;margin-bottom:14px">
             <div class="inline-field" style="flex:1;min-width:200px">
               <input type="text" id="newGuestName" placeholder="Nama tamu baru…">
@@ -178,7 +164,6 @@
         <div class="panel-head">
           <div>
             <h2>Kelola Client</h2>
-            <p>Hanya untuk Developer. Client = akses Tamu Undangan saja. Client Pro = semua menu kecuali Kelola Client.</p>
           </div>
         </div>
         <div class="card">
@@ -207,7 +192,6 @@
   <div class="modal-backdrop" id="cropModal" role="dialog" aria-modal="true" aria-label="Potong foto">
     <div class="modal">
       <h3>Potong Foto</h3>
-      <p class="modal-sub">Geser / seret foto untuk mengatur posisi, gunakan slider zoom, lalu pilih rasio. Klik “Lihat Hasil” untuk konfirmasi sebelum disimpan.</p>
       <div class="crop-stage" id="cropStage">
         <img id="cropImg" alt="Foto yang akan dipotong">
         <div class="crop-grid"></div>

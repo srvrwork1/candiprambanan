@@ -381,12 +381,10 @@ function personCardHTML(kind, person, title) {
   return `
   <div class="card" data-person="${kind}">
     <h3>${title}</h3>
-    <p class="card-sub">Foto maksimal 2 MB — dipilih lewat picker + cropping.</p>
     <div class="photo-picker">
       <img data-photo-preview src="${esc(person.photo || "")}" alt="Foto ${title}">
       <div class="photo-picker__body">
         <button class="btn btn-gold btn-sm" type="button" data-pick-photo="${kind}">Pilih &amp; Crop Foto</button>
-        <p data-photo-url>${esc(person.photo || "Belum ada foto.")}</p>
       </div>
     </div>
     <div class="grid-fields">
@@ -423,7 +421,6 @@ function renderCouplePhotos(kind) {
   if (!card) return;
   const person = invitation.couple[kind];
   $("[data-photo-preview]", card).src = person.photo || "";
-  $("[data-photo-url]", card).textContent = person.photo || "Belum ada foto.";
 }
 
 function collectCouple() {
@@ -473,18 +470,16 @@ function deriveEmbedUrl(mapsUrl, fallbackText) {
   return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackText)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 }
 
-function eventCardHTML(kind, event, title, sub) {
+function eventCardHTML(kind, event, title) {
   return `
   <div class="card" data-event="${kind}">
     <h3>${title}</h3>
-    <p class="card-sub">${sub}</p>
     <div class="grid-fields">
       <label class="inline-field"><span>Hari &amp; Tanggal (tanggal + jam mulai)</span><input data-field="dateISOInput" type="datetime-local" value="${esc(toLocalInputValue(event.dateISO))}"></label>
       <label class="inline-field"><span>Waktu (teks tampil)</span><input data-field="time" type="text" value="${esc(event.time)}"></label>
       <label class="inline-field"><span>Tempat — nama lokasi</span><input data-field="placeName" type="text" value="${esc(event.placeName)}"></label>
       <label class="inline-field"><span>Titik Lokasi Maps (tautan Google Maps)</span><input data-field="mapsUrl" type="url" value="${esc(event.mapsUrl)}"></label>
       <label class="inline-field span-2"><span>Alamat tempat</span><input data-field="placeAddress" type="text" value="${esc(event.placeAddress)}"></label>
-      <p class="span-2" data-derived style="margin:0;font-size:.8rem;color:var(--muted)"></p>
     </div>
   </div>`;
 }
@@ -492,18 +487,9 @@ function eventCardHTML(kind, event, title, sub) {
 function renderEvents() {
   const wrap = $("#eventsForms");
   wrap.innerHTML =
-    eventCardHTML("akad", invitation.events.akad, "Bagian 1 — Akad Nikah", "Tanggal & waktu ditampilkan apa adanya di undangan.") +
-    eventCardHTML("reception", invitation.events.reception, "Bagian 2 — Resepsi Pernikahan", "Tanggal & waktu ini menjadi target Countdown undangan.");
+    eventCardHTML("akad", invitation.events.akad, "Bagian 1 — Akad Nikah") +
+    eventCardHTML("reception", invitation.events.reception, "Bagian 2 — Resepsi Pernikahan");
 
-  $$("[data-event] input[type='datetime-local']", wrap).forEach((input) => {
-    const update = () => {
-      const card = input.closest("[data-event]");
-      const derived = deriveDateFields(new Date(input.value).toISOString());
-      $("[data-derived]", card).textContent = derived.dateText ? `Tampil di undangan: ${derived.dateText}` : "";
-    };
-    input.addEventListener("change", update);
-    update();
-  });
 }
 
 function collectEvents() {
@@ -607,8 +593,7 @@ function renderJourney() {
       <div class="photo-picker photo-picker--wide">
         <img data-photo src="${esc(item.photo || "")}" alt="">
         <div class="photo-picker__body">
-          <button class="btn btn-gold btn-sm" type="button" data-journey-pick="${index}">Pilih &amp; Crop Foto (maks 2 MB)</button>
-          <p data-photo-url>${esc(item.photo || "Belum ada foto.")}</p>
+          <button class="btn btn-gold btn-sm" type="button" data-journey-pick="${index}">Pilih &amp; Crop Foto</button>
         </div>
       </div>
       <div class="grid-fields">
@@ -1137,7 +1122,6 @@ async function init() {
 
   buildNav();
   $("#dashShell").hidden = false;
-  $("#loadingScreen").hidden = true;
 
   try {
     await loadInvitation();
