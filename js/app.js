@@ -674,7 +674,8 @@
 
     if (!portal || !scene || !curtain || !heroUi || !openButton) return;
 
-    const POST_OPEN_PROGRESS = 0.33;
+    const POST_OPEN_PROGRESS = 0.35;
+    const SEGMENT_A = 0.35;
     const DEPTH_CANDI = 8;
     const DEPTH_TREE = -20;
 
@@ -779,50 +780,72 @@
       });
 
       portalTimeline
-        .fromTo(layerCandi, { yPercent: 0 }, { yPercent: DEPTH_CANDI, duration: 1 }, 0)
-        .fromTo(treeMidLeft, { yPercent: 0 }, { yPercent: DEPTH_TREE, duration: 1 }, 0)
-        .fromTo(treeMidRight, { yPercent: 0 }, { yPercent: DEPTH_TREE, duration: 1 }, 0)
         .fromTo(
           heroUi,
           { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -26, duration: 0.16, ease: "power2.in" },
+          { autoAlpha: 0, y: -26, duration: 0.18, ease: "power2.in" },
           0
         )
-        .fromTo(scene, { scale: 1 }, { scale: 1.1, duration: 0.3, ease: "power2.inOut" }, 0)
+        .fromTo(scene, { scale: 1 }, { scale: 1.08, duration: SEGMENT_A, ease: "power2.inOut" }, 0)
         .fromTo(
           gapuraLayer,
           { autoAlpha: 1, scale: 1, yPercent: 0 },
-          { autoAlpha: 0, scale: 1.14, yPercent: 8, duration: 0.27, ease: "power2.in" },
-          0.03
+          { autoAlpha: 0, scale: 1.18, yPercent: 14, duration: SEGMENT_A - 0.05, ease: "power2.in" },
+          0.05
         )
         .fromTo(
           wayangLeft,
-          { autoAlpha: 1, xPercent: 0 },
-          { autoAlpha: 0, xPercent: -32, duration: 0.25, ease: "power2.in" },
-          0.05
+          { autoAlpha: 1, xPercent: 0, scale: 1 },
+          { autoAlpha: 0, xPercent: -34, scale: 1.16, duration: SEGMENT_A - 0.06, ease: "power2.in" },
+          0.06
         )
         .fromTo(
           wayangRight,
-          { autoAlpha: 1, xPercent: 0 },
-          { autoAlpha: 0, xPercent: 32, duration: 0.25, ease: "power2.in" },
-          0.05
+          { autoAlpha: 1, xPercent: 0, scale: 1 },
+          { autoAlpha: 0, xPercent: 34, scale: 1.16, duration: SEGMENT_A - 0.06, ease: "power2.in" },
+          0.06
         )
         .fromTo(
           flowerLeft,
-          { autoAlpha: 1, xPercent: 0, yPercent: 0 },
-          { autoAlpha: 0, xPercent: -28, yPercent: 10, duration: 0.25, ease: "power2.in" },
-          0.06
+          { autoAlpha: 1, xPercent: 0, yPercent: 0, scale: 1 },
+          { autoAlpha: 0, xPercent: -30, yPercent: 12, scale: 1.14, duration: SEGMENT_A - 0.07, ease: "power2.in" },
+          0.07
         )
         .fromTo(
           flowerRight,
-          { autoAlpha: 1, xPercent: 0, yPercent: 0 },
-          { autoAlpha: 0, xPercent: 28, yPercent: 10, duration: 0.25, ease: "power2.in" },
-          0.06
+          { autoAlpha: 1, xPercent: 0, yPercent: 0, scale: 1 },
+          { autoAlpha: 0, xPercent: 30, yPercent: 12, scale: 1.14, duration: SEGMENT_A - 0.07, ease: "power2.in" },
+          0.07
         );
 
       if (portalFog) {
-        portalTimeline.fromTo(portalFog, { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0);
+        portalTimeline.fromTo(
+          portalFog,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.05, ease: "none" },
+          SEGMENT_A - 0.05
+        );
       }
+
+      portalTimeline
+        .fromTo(
+          treeMidLeft,
+          { yPercent: 0 },
+          { yPercent: DEPTH_TREE, duration: 1 - SEGMENT_A, ease: "none" },
+          SEGMENT_A
+        )
+        .fromTo(
+          treeMidRight,
+          { yPercent: 0 },
+          { yPercent: DEPTH_TREE, duration: 1 - SEGMENT_A, ease: "none" },
+          SEGMENT_A
+        )
+        .fromTo(
+          layerCandi,
+          { yPercent: 0 },
+          { yPercent: DEPTH_CANDI, duration: 1 - SEGMENT_A, ease: "none" },
+          SEGMENT_A
+        );
     };
 
     const scrollToPostOpen = () => {

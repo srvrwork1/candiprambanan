@@ -128,17 +128,19 @@ textarea:focus-visible {
 .portal {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  height: 153.846vh;
+  height: 153.846dvh;
+  overflow: visible;
   isolation: isolate;
   background: #0d0706;
 }
 
 .portal-stage {
-  position: relative;
+  position: sticky;
+  top: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
