@@ -679,10 +679,90 @@
       return (name || "?").trim().charAt(0).toUpperCase();
     }
 
+    /* Pagination slide: 10 ucapan per halaman, maksimal 3 nomor tampil (jendela bergeser) */
+    const PAGE_SIZE = 10;
+    const PAGE_WINDOW = 3;
+    let currentPage = 1;
+    let windowStart = 1;
+
+    function totalWishPages() {
+      return Math.max(1, Math.ceil(wishes.length / PAGE_SIZE));
+    }
+
+    function scrollWishesToTop() {
+      list.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+
+    function renderPagination() {
+      const nav = qs("#rsvpPagination");
+      if (!nav) return;
+
+      const total = totalWishPages();
+      if (total <= 1) {
+        nav.innerHTML = "";
+        nav.hidden = true;
+        return;
+      }
+      nav.hidden = false;
+
+      /* Geser jendela nomor agar halaman aktif selalu terlihat */
+      if (currentPage < windowStart) windowStart = currentPage;
+      if (currentPage > windowStart + PAGE_WINDOW - 1) windowStart = currentPage - PAGE_WINDOW + 1;
+      windowStart = Math.min(Math.max(1, windowStart), Math.max(1, total - PAGE_WINDOW + 1));
+      const windowEnd = Math.min(total, windowStart + PAGE_WINDOW - 1);
+
+      nav.innerHTML = "";
+
+      const makeButton = (label, targetPage, options = {}) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rsvp-page-btn" + (options.nav ? " rsvp-page-btn--nav" : "");
+        button.textContent = label;
+        button.setAttribute("aria-label", options.aria || label);
+        if (options.active) {
+          button.classList.add("is-active");
+          button.setAttribute("aria-current", "page");
+        }
+        if (options.disabled) button.disabled = true;
+        button.addEventListener("click", () => {
+          if (options.disabled || targetPage === currentPage) return;
+          currentPage = targetPage;
+          renderWishes();
+          scrollWishesToTop();
+        });
+        nav.appendChild(button);
+      };
+
+      makeButton("Previous", currentPage - 1, {
+        nav: true,
+        disabled: currentPage <= 1,
+        aria: "Halaman sebelumnya"
+      });
+
+      for (let page = windowStart; page <= windowEnd; page += 1) {
+        makeButton(String(page), page, {
+          active: page === currentPage,
+          aria: "Halaman " + page
+        });
+      }
+
+      makeButton("Next", currentPage + 1, {
+        nav: true,
+        disabled: currentPage >= total,
+        aria: "Halaman selanjutnya"
+      });
+    }
+
     function renderWishes(newId) {
+      const total = totalWishPages();
+      if (currentPage > total) currentPage = total;
+      if (currentPage < 1) currentPage = 1;
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = wishes.slice(startIndex, startIndex + PAGE_SIZE);
+
       list.innerHTML = "";
 
-      wishes.forEach((wish) => {
+      pageItems.forEach((wish) => {
         const card = document.createElement("article");
         card.className = "wish-card" + (wish.id === newId ? " is-new" : "");
 
@@ -726,6 +806,7 @@
       });
 
       if (count) count.textContent = wishes.length + " ucapan";
+      renderPagination();
     }
 
     form.addEventListener("submit", async (event) => {
@@ -778,6 +859,8 @@
       wishes.unshift(savedWish);
       wishes = wishes.slice(0, CONFIG.maxWishes);
       persist();
+      currentPage = 1;
+      windowStart = 1;
       renderWishes(savedWish.id);
       form.reset();
 
@@ -795,6 +878,8 @@
       .then((data) => {
         if (Array.isArray(data)) {
           wishes = data.filter(isValidWish).slice(0, CONFIG.maxWishes);
+          currentPage = 1;
+          windowStart = 1;
           renderWishes();
         }
       })
