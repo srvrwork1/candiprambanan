@@ -674,8 +674,8 @@
 
     if (!portal || !scene || !curtain || !heroUi || !openButton) return;
 
-    const POST_OPEN_PROGRESS = 0.35;
-    const SEGMENT_A = 0.35;
+    const POST_OPEN_PROGRESS = 0.145;
+    const SEGMENT_A = 0.145;
     const DEPTH_CANDI = 8;
     const DEPTH_TREE = -20;
 
@@ -768,13 +768,19 @@
     const buildPortalTimeline = () => {
       if (!hasGSAP || portalTimeline) return;
 
+      const A = SEGMENT_A;
+      const rawReveal = (portal.offsetHeight - window.innerHeight) / portal.offsetHeight;
+      const revealProgress = Number.isFinite(rawReveal)
+        ? Math.min(0.96, Math.max(A + 0.02, rawReveal))
+        : 0.74;
+
       portalTimeline = window.gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: portal,
           start: "top top",
-          end: "bottom top",
-          scrub: 1,
+          end: () => "+=" + portal.offsetHeight,
+          scrub: 2,
           invalidateOnRefresh: true
         }
       });
@@ -783,47 +789,48 @@
         .fromTo(
           heroUi,
           { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -26, duration: 0.18, ease: "power2.in" },
+          { autoAlpha: 0, y: -26, duration: A * 0.9, ease: "power2.in" },
           0
         )
-        .fromTo(scene, { scale: 1 }, { scale: 1.08, duration: SEGMENT_A, ease: "power2.inOut" }, 0)
+        .fromTo(scene, { scale: 1 }, { scale: 1.08, duration: A, ease: "power2.inOut" }, 0)
         .fromTo(
           gapuraLayer,
           { autoAlpha: 1, scale: 1, yPercent: 0 },
-          { autoAlpha: 0, scale: 1.18, yPercent: 14, duration: SEGMENT_A - 0.05, ease: "power2.in" },
-          0.05
+          { autoAlpha: 0, scale: 1.18, yPercent: 14, duration: A * 0.857, ease: "power2.in" },
+          A * 0.143
         )
         .fromTo(
           wayangLeft,
           { autoAlpha: 1, xPercent: 0, scale: 1 },
-          { autoAlpha: 0, xPercent: -34, scale: 1.16, duration: SEGMENT_A - 0.06, ease: "power2.in" },
-          0.06
+          { autoAlpha: 0, xPercent: -34, scale: 1.16, duration: A * 0.829, ease: "power2.in" },
+          A * 0.171
         )
         .fromTo(
           wayangRight,
           { autoAlpha: 1, xPercent: 0, scale: 1 },
-          { autoAlpha: 0, xPercent: 34, scale: 1.16, duration: SEGMENT_A - 0.06, ease: "power2.in" },
-          0.06
+          { autoAlpha: 0, xPercent: 34, scale: 1.16, duration: A * 0.829, ease: "power2.in" },
+          A * 0.171
         )
         .fromTo(
           flowerLeft,
           { autoAlpha: 1, xPercent: 0, yPercent: 0, scale: 1 },
-          { autoAlpha: 0, xPercent: -30, yPercent: 12, scale: 1.14, duration: SEGMENT_A - 0.07, ease: "power2.in" },
-          0.07
+          { autoAlpha: 0, xPercent: -30, yPercent: 12, scale: 1.14, duration: A * 0.8, ease: "power2.in" },
+          A * 0.2
         )
         .fromTo(
           flowerRight,
           { autoAlpha: 1, xPercent: 0, yPercent: 0, scale: 1 },
-          { autoAlpha: 0, xPercent: 30, yPercent: 12, scale: 1.14, duration: SEGMENT_A - 0.07, ease: "power2.in" },
-          0.07
+          { autoAlpha: 0, xPercent: 30, yPercent: 12, scale: 1.14, duration: A * 0.8, ease: "power2.in" },
+          A * 0.2
         );
 
       if (portalFog) {
+        const fogStart = Math.max(A, revealProgress - 0.06);
         portalTimeline.fromTo(
           portalFog,
           { opacity: 0 },
-          { opacity: 1, duration: 0.05, ease: "none" },
-          SEGMENT_A - 0.05
+          { opacity: 1, duration: Math.max(0.01, revealProgress - fogStart), ease: "none" },
+          fogStart
         );
       }
 
@@ -831,20 +838,20 @@
         .fromTo(
           treeMidLeft,
           { yPercent: 0 },
-          { yPercent: DEPTH_TREE, duration: 1 - SEGMENT_A, ease: "none" },
-          SEGMENT_A
+          { yPercent: DEPTH_TREE, duration: 1 - A, ease: "none" },
+          A
         )
         .fromTo(
           treeMidRight,
           { yPercent: 0 },
-          { yPercent: DEPTH_TREE, duration: 1 - SEGMENT_A, ease: "none" },
-          SEGMENT_A
+          { yPercent: DEPTH_TREE, duration: 1 - A, ease: "none" },
+          A
         )
         .fromTo(
           layerCandi,
           { yPercent: 0 },
-          { yPercent: DEPTH_CANDI, duration: 1 - SEGMENT_A, ease: "none" },
-          SEGMENT_A
+          { yPercent: DEPTH_CANDI, duration: 1 - A, ease: "none" },
+          A
         );
     };
 
@@ -864,7 +871,7 @@
       const proxy = { y: window.scrollY || 0 };
       autoScrollTween = window.gsap.to(proxy, {
         y: target,
-        duration: 1.2,
+        duration: 1.9,
         ease: "power2.inOut",
         overwrite: true,
         onUpdate: () => window.scrollTo(0, proxy.y),
@@ -966,7 +973,7 @@
             trigger: element,
             start: "top 94%",
             end: "top 68%",
-            scrub: 0.7,
+            scrub: 1.6,
             invalidateOnRefresh: true
           }
         }
@@ -984,7 +991,7 @@
             trigger: image,
             start: "top bottom",
             end: "bottom top",
-            scrub: 1.2,
+            scrub: 1.6,
             invalidateOnRefresh: true
           }
         }
@@ -1002,7 +1009,7 @@
             trigger: image.closest(".journey-item"),
             start: "top bottom",
             end: "bottom top",
-            scrub: 1,
+            scrub: 1.6,
             invalidateOnRefresh: true
           }
         }
@@ -1021,7 +1028,7 @@
             trigger: qs(".journey"),
             start: "top 76%",
             end: "bottom 68%",
-            scrub: 0.6,
+            scrub: 1.5,
             invalidateOnRefresh: true
           }
         }
@@ -1039,7 +1046,7 @@
             trigger: image.closest(".gallery-item"),
             start: "top bottom",
             end: "bottom top",
-            scrub: 1,
+            scrub: 1.6,
             invalidateOnRefresh: true
           }
         }

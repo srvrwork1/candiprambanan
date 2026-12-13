@@ -128,8 +128,8 @@ textarea:focus-visible {
 .portal {
   position: relative;
   width: 100%;
-  height: 153.846vh;
-  height: 153.846dvh;
+  height: 380vh;
+  height: 380dvh;
   overflow: visible;
   isolation: isolate;
   background: #0d0706;
